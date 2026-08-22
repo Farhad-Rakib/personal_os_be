@@ -9,7 +9,30 @@ namespace Perdios.Persistence.Seeding
     {
         public static async Task SeedAsync(ApplicationDbContext dbContext)
         {
-            var dashboard = await UpsertMenuAsync(dbContext, "Dashboard", "/dashboard", "dashboard", null, null);
+            await UpsertMenuAsync(dbContext, "Dashboard", "/dashboard", "dashboard", Permissions.DashboardRead, null);
+            await UpsertMenuAsync(dbContext, "Bank Accounts", "/bank-accounts", "Landmark", Permissions.BankAccountsRead, null);
+            await UpsertMenuAsync(dbContext, "Cards", "/cards", "CreditCard", Permissions.CardsRead, null);
+            await UpsertMenuAsync(dbContext, "Password Vault", "/passwords", "KeyRound", Permissions.PasswordEntriesRead, null);
+            await UpsertMenuAsync(dbContext, "Documents", "/documents", "FolderOpen", Permissions.PropertyDocumentsRead, null);
+            var finance = await UpsertMenuAsync(dbContext, "Finance", null, "Wallet", null, null);
+            await UpsertMenuAsync(dbContext, "Transactions", "/finance/transactions", "ArrowLeftRight", Permissions.FinanceTransactionsRead, finance);
+            await UpsertMenuAsync(dbContext, "Categories", "/finance/categories", "Tags", Permissions.FinanceCategoriesRead, finance);
+            await UpsertMenuAsync(dbContext, "Recurring", "/finance/recurring", "Repeat", Permissions.RecurringTemplatesRead, finance);
+            await UpsertMenuAsync(dbContext, "Monthly Report", "/finance/report", "PieChart", Permissions.FinanceReportsRead, finance);
+            await UpsertMenuAsync(dbContext, "Investments", "/investments", "LineChart", Permissions.InvestmentsRead, null);
+            await UpsertMenuAsync(dbContext, "Portfolio Summary", "/investments/portfolio-summary", "PieChart", Permissions.InvestmentsRead, null);
+            var freelance = await UpsertMenuAsync(dbContext, "Freelance", null, "Briefcase", null, null);
+            await UpsertMenuAsync(dbContext, "Clients", "/freelance/clients", "Users", Permissions.ClientsRead, freelance);
+            await UpsertMenuAsync(dbContext, "Projects", "/freelance/projects", "FolderKanban", Permissions.ProjectsRead, freelance);
+            await UpsertMenuAsync(dbContext, "Invoices", "/freelance/invoices", "FileText", Permissions.InvoicesRead, freelance);
+            await UpsertMenuAsync(dbContext, "Learning Tracker", "/learning", "GraduationCap", Permissions.LearningItemsRead, null);
+            await UpsertMenuAsync(dbContext, "Tasks", "/tasks", "ListTodo", Permissions.TasksRead, null);
+            var content = await UpsertMenuAsync(dbContext, "Blog & Portfolio", null, "Newspaper", null, null);
+            await UpsertMenuAsync(dbContext, "Blog Posts", "/blog-admin/posts", "FileText", Permissions.BlogPostsRead, content);
+            await UpsertMenuAsync(dbContext, "Portfolio", "/blog-admin/portfolio", "Briefcase", Permissions.PortfolioProjectsRead, content);
+            await UpsertMenuAsync(dbContext, "About Page", "/blog-admin/about", "UserCircle", Permissions.AboutPageUpdate, content);
+            await UpsertMenuAsync(dbContext, "CV", "/blog-admin/cv", "FileBadge", Permissions.CvUpdate, content);
+            await UpsertMenuAsync(dbContext, "Contact Messages", "/blog-admin/contact-messages", "Mail", Permissions.ContactMessagesRead, content);
             var configuration = await UpsertMenuAsync(dbContext, "Configuration", null, "settings", null, null);
 
             await UpsertMenuAsync(dbContext, "Users", "/users", "users", Permissions.UsersRead, configuration);

@@ -15,6 +15,9 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
         builder.Property(x => x.Type).HasMaxLength(100).IsRequired();
         builder.Property(x => x.Message).HasMaxLength(1000).IsRequired();
         builder.Property(x => x.IsRead).HasDefaultValue(false);
+        builder.Property(x => x.SourceType).HasMaxLength(100);
+        builder.Property(x => x.SourceId);
+        builder.Property(x => x.LinkPath).HasMaxLength(500);
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.CreatedBy).IsRequired();
         builder.Property(x => x.UpdatedBy).IsRequired();

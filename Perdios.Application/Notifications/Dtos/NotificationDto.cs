@@ -5,5 +5,8 @@ public sealed record NotificationDto(
     string Type,
     string Message,
     bool IsRead,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    string? SourceType,
+    long? SourceId,
+    string? LinkPath
 );

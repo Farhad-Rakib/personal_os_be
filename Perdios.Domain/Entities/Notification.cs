@@ -6,6 +6,9 @@ public sealed class Notification : BaseEntity
     public string Type { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
     public bool IsRead { get; set; }
+    public string? SourceType { get; set; }
+    public long? SourceId { get; set; }
+    public string? LinkPath { get; set; }
 
     public User? User { get; set; }
 
@@ -22,5 +25,12 @@ public sealed class Notification : BaseEntity
     public void MarkAsRead()
     {
         IsRead = true;
+    }
+
+    public void SetSource(string? sourceType, long? sourceId, string? linkPath)
+    {
+        SourceType = sourceType;
+        SourceId = sourceId;
+        LinkPath = linkPath;
     }
 }

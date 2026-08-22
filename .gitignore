@@ -5,8 +5,15 @@ obj/
 *.suo
 *.db
 *.log
+Perdios.Api/logs/
 *.nupkg
 TestResults/
 
 # Prompt files
 INITIAL_TEMPLATE_PROMPT.md
+
+# Claude Code / agent working files
+.claude/
+slipway/
+CLAUDE.md
+claude.md

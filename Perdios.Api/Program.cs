@@ -135,6 +135,9 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPersistence(builder.Configuration);
 
+builder.Services.Configure<Perdios.Application.Common.Configuration.FrontendOptions>(
+    builder.Configuration.GetSection(Perdios.Application.Common.Configuration.FrontendOptions.SectionName));
+
 // Caching: bind options and register distributed cache (Redis if configured)
 var cachingSection = builder.Configuration.GetSection("Caching");
 builder.Services.Configure<Perdios.Application.Common.Configuration.CachingOptions>(cachingSection);
@@ -157,6 +160,7 @@ builder.Services.AddScoped<Perdios.Application.Common.Interfaces.IAppCache, Perd
 builder.Services.AddScoped<Perdios.Api.Startup.RedisCacheAdminService>();
 builder.Services.AddSingleton<Perdios.Api.Startup.CacheKeyRegistry>();
 builder.Services.AddScoped<Perdios.Api.Startup.DistributedCacheAdminService>();
+builder.Services.AddScoped<Perdios.Application.Common.Interfaces.INotificationPusher, Perdios.Api.Hubs.SignalRNotificationPusher>();
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey));
@@ -176,6 +180,22 @@ builder.Services
             ValidIssuer = jwtOptions.Issuer,
             ValidAudience = jwtOptions.Audience,
             ClockSkew = TimeSpan.Zero
+        };
+        // Browsers can't set an Authorization header on the WebSocket
+        // upgrade request SignalR uses, so the JS client sends the JWT via
+        // ?access_token= instead (accessTokenFactory). Only honored for
+        // the hub path, so this doesn't loosen auth for regular API calls.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(accessToken) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 

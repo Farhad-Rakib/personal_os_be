@@ -18,6 +18,16 @@ namespace Perdios.Application.Menu
 
         public async Task<List<MenuItemDto>> GetMenuForUserAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
         {
+            // Mirrors PermissionAuthorizationHandler's SuperAdmin bypass: that
+            // handler lets a SuperAdmin through every policy-gated endpoint
+            // regardless of granted permissions, but this method used to check
+            // only raw "permission" claims — which SuperAdmin (permissions are
+            // granted to the Admin role, not SuperAdmin) never has any of. That
+            // mismatch hid every permission-gated menu item for the seeded
+            // SuperAdmin account even though every endpoint behind it was
+            // actually reachable.
+            var isSuperAdmin = user.IsInRole(Domain.Enums.SystemRoles.SuperAdmin);
+
             var userPermissions = user.Claims
                 .Where(c => c.Type == "permission")
                 .Select(c => c.Value)
@@ -48,20 +58,20 @@ namespace Perdios.Application.Menu
                 await _cache.SetAsync("menus:tree", dtoTree, MenuCacheTtl, cancellationToken);
             }
 
-            return FilterMenuItems(allMenus, userPermissions);
+            return FilterMenuItems(allMenus, userPermissions, isSuperAdmin);
         }
 
-        private List<MenuItemDto> FilterMenuItems(List<Domain.Entities.Menu> items, HashSet<string> userPermissions)
+        private List<MenuItemDto> FilterMenuItems(List<Domain.Entities.Menu> items, HashSet<string> userPermissions, bool isSuperAdmin)
         {
             return items
-                .Where(item => string.IsNullOrEmpty(item.RequiredPermission) || userPermissions.Contains(item.RequiredPermission))
+                .Where(item => isSuperAdmin || string.IsNullOrEmpty(item.RequiredPermission) || userPermissions.Contains(item.RequiredPermission))
                 .Select(item => new MenuItemDto
                 {
                     Title = item.Title,
                     Url = item.Url,
                     Icon = item.Icon,
                     RequiredPermission = item.RequiredPermission,
-                    Children = item.Children != null ? FilterMenuItems(item.Children, userPermissions) : null
+                    Children = item.Children != null ? FilterMenuItems(item.Children, userPermissions, isSuperAdmin) : null
                 })
                 .ToList();
         }
